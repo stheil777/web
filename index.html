@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="de" class="js">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>stheil — Senior Art Director &amp; KI-Coach</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+
+/* ── Reset ─── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body::before, body::after { display: none !important; content: none !important; }
+
+/* ── Variablen ─── */
+:root {
+  --orange: #ff4d06;
+  --ink:    #16171a;
+  --body:   #54545b;
+  --grey:   #8c8c92;
+  --line:   rgba(0,0,0,0.055);
+  --bg:     #fafaf9;
+  --card:   #ffffff;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--body);
+  font-family: 'Albert Sans', system-ui, sans-serif;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  position: relative;
+  overflow-x: hidden;
+}
+
+/* ── Raster ─── */
+.grid-sea {
+  position: fixed; inset: 0; z-index: -2; pointer-events: none;
+  opacity: .55;
+  background-image:
+    linear-gradient(var(--line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--line) 1px, transparent 1px);
+  background-size: 27px 27px;
+}
+
+/* ── NAV ─── */
+#nav-wrap { position: fixed; top: 0; left: 0; right: 0; z-index: 200; transition: opacity .5s ease; }
+#nav-wrap.nav-hidden { opacity: 0; pointer-events: none; }
+#nav-spacer { height: 100px; }
+
+#site-header {
+  background: transparent !important;
+  border-bottom: none !important;
+  max-width: 1120px; margin: 0 auto; padding: 32px 48px;
+  display: flex; align-items: center; position: relative; z-index: 100;
+}
+.logo-container { flex: 0 0 auto; display: flex; align-items: center; }
+.logo-container a { display: flex; align-items: center; }
+.logo { width: 68px; max-width: 68px; height: auto; display: block; }
+
+.logo .gl-m { color: #FF4D06; }
+.logo .gl-c { color: #00e5ff; opacity: 0; }
+.logo .gl-r { color: #ff1a00; opacity: 0; }
+.logo-container:hover .logo .gl-m { animation: logo-gl-m .4s linear 1 forwards; }
+.logo-container:hover .logo .gl-c { animation: logo-gl-c .4s linear 1 forwards; }
+.logo-container:hover .logo .gl-r { animation: logo-gl-r .4s linear 1 forwards; }
+@keyframes logo-gl-m {
+  0%  { transform: translateX(0) }
+  15% { transform: translateX(-4px) }
+  30% { transform: translateX(4px) }
+  50% { transform: translateX(-2px) }
+  70% { transform: translateX(2px) }
+  85% { transform: translateX(-1px) }
+  100%{ transform: translateX(0) }
+}
+@keyframes logo-gl-c {
+  0%  { opacity: 0; transform: translateX(0) }
+  15% { opacity: .9; transform: translateX(-6px) }
+  28% { opacity: 0 }
+  50% { opacity: .7; transform: translateX(-5px) }
+  62% { opacity: 0 }
+  80% { opacity: .45; transform: translateX(-3px) }
+  100%{ opacity: 0; transform: translateX(0) }
+}
+@keyframes logo-gl-r {
+  0%  { opacity: 0; transform: translateX(0) }
+  15% { opacity: .9; transform: translateX(6px) }
+  28% { opacity: 0 }
+  50% { opacity: .7; transform: translateX(5px) }
+  62% { opacity: 0 }
+  80% { opacity: .45; transform: translateX(3px) }
+  100%{ opacity: 0; transform: translateX(0) }
+}
+
+.main-nav {
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  display: flex; align-items: center; gap: 32px; background: transparent !important;
+}
+.main-nav a {
+  color: var(--ink); text-decoration: none; font-size: 15px; font-weight: 400;
+  letter-spacing: -.005em; transition: color .2s ease; white-space: nowrap;
+}
+.main-nav a:hover { color: var(--orange); }
+
+.header-right { display: flex; align-items: center; gap: 16px; margin-left: auto; }
+.nav-cta {
+  display: inline-flex; align-items: center; justify-content: center;
+  border: 1.5px solid var(--orange); color: var(--orange); background: transparent;
+  font-family: inherit; font-size: 15px; font-weight: 400; letter-spacing: -.005em;
+  padding: 8px 20px; text-decoration: none; cursor: pointer; white-space: nowrap;
+  transition: background .15s ease, color .15s ease;
+}
+.nav-cta:hover { background: var(--orange); color: #fff; }
+
+.burger {
+  display: none; flex-direction: column; justify-content: center; gap: 5px;
+  width: 40px; height: 40px; background: none; border: none; cursor: pointer;
+  padding: 6px; z-index: 200;
+}
+.burger span {
+  display: block; width: 100%; height: 2px; background: var(--ink);
+  transition: transform .35s cubic-bezier(.16,1,.3,1), opacity .2s ease;
+  transform-origin: center;
+}
+.burger.is-open span:nth-child(1) { transform: translateY(3.5px) rotate(45deg); }
+.burger.is-open span:nth-child(2) { transform: translateY(-3.5px) rotate(-45deg); }
+
+/* ── Mobile Nav ─── */
+.mob-overlay {
+  position: fixed; inset: 0; z-index: 999;
+  background: var(--bg);
+  display: flex; flex-direction: column;
+  transform: translateX(100%);
+  opacity: 0;
+  transition: transform .45s cubic-bezier(.16,1,.3,1), opacity .3s ease;
+  pointer-events: none;
+  overflow: hidden;
+}
+.mob-overlay.is-open { transform: translateX(0); opacity: 1; pointer-events: all; }
+.mob-overlay::before {
+  content: ''; position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px);
+  background-size: 27px 27px;
+}
+.mob-inner { position: relative; z-index: 1; display: flex; flex-direction: column; height: 100%; padding: 0 28px 40px; }
+.mob-top { min-height: 80px; flex-shrink: 0; border-bottom: 1px solid var(--line); }
+.mob-close {
+  position: fixed; top: 20px; right: 22px;
+  width: 40px; height: 40px; background: none; border: none; cursor: pointer;
+  color: var(--ink); padding: 6px; display: flex; align-items: center; justify-content: center;
+  transition: color .2s ease; z-index: 1001;
+}
+.mob-close:hover { color: var(--orange); }
+.mob-nav { display: flex; flex-direction: column; flex: 1; justify-content: center; gap: 0; }
+.mob-link {
+  display: flex; align-items: center; gap: 20px;
+  padding: 22px 0; border-bottom: 1px solid var(--line);
+  text-decoration: none; color: var(--ink);
+  opacity: 0; transform: translateX(24px);
+  transition: opacity .4s ease, transform .4s cubic-bezier(.16,1,.3,1), color .2s ease;
+}
+.mob-overlay.is-open .mob-link:nth-child(1) { opacity: 1; transform: none; transition-delay: .12s; }
+.mob-overlay.is-open .mob-link:nth-child(2) { opacity: 1; transform: none; transition-delay: .18s; }
+.mob-overlay.is-open .mob-link:nth-child(3) { opacity: 1; transform: none; transition-delay: .24s; }
+.mob-overlay.is-open .mob-link:nth-child(4) { opacity: 1; transform: none; transition-delay: .30s; }
+.mob-link:hover { color: var(--orange); }
+.mob-link:last-child { border-bottom: none; }
+.mob-num { display: none; }
+.mob-label { font-size: clamp(34px,5.2vw,72px); font-weight: 700; letter-spacing: -.025em; line-height: 1; flex: 1; }
+.mob-arrow { font-size: 22px; color: var(--grey); transition: transform .25s cubic-bezier(.16,1,.3,1), color .2s ease; flex-shrink: 0; }
+.mob-footer { display: flex; align-items: center; justify-content: space-between; gap: 18px; padding-top: 28px; opacity: 0; transform: translateY(10px); transition: opacity .35s ease, transform .35s ease; }
+.mob-overlay.is-open .mob-footer { opacity: 1; transform: none; transition-delay: .44s; }
+.mob-tagline { font-size: 15px; color: var(--grey); letter-spacing: .01em; text-align: right; max-width: 70%; line-height: 1.5; }
+
+/* ── Contact Overlay ─── */
+.contact-overlay { position: fixed; inset: 0; background: rgba(255,255,255,.98); display: flex; justify-content: center; align-items: center; transform: translateY(100%); opacity: 0; visibility: hidden; pointer-events: none; transition: transform .35s ease, opacity .25s ease, visibility 0s linear .35s; z-index: 9999; }
+.contact-overlay.active { transform: translateY(0); opacity: 1; visibility: visible; pointer-events: auto; transition: transform .35s ease, opacity .25s ease; }
+.contact-overlay .close-overlay { position: absolute; top: 10px; right: 32px; cursor: pointer; border: none; background: none; padding: 0; display: none; }
+.contact-overlay.active .close-overlay { display: block; }
+.contact-overlay .close-overlay svg { transition: transform .3s ease; }
+.contact-overlay .close-overlay:hover svg { transform: rotate(90deg); }
+.contact-overlay .close-overlay:hover line { stroke: var(--orange); }
+.contact-overlay .close-overlay line { transition: stroke .3s ease; }
+.contact-options { display: flex; flex-direction: column; align-items: center; gap: 30px; }
+.custom-button { border: 1.5px solid var(--orange); color: var(--orange); background: transparent; padding: 10px 20px; font-size: 22px; cursor: pointer; font-family: inherit; transition: background-color .3s ease, color .3s ease; text-decoration: none; }
+.custom-button:hover { background-color: var(--orange); color: #fff; }
+
+/* ── Footer ─── */
+body > footer { background: transparent !important; color: var(--grey); padding: 0 !important; margin-top: 160px !important; width: 100% !important; border-top: 1px solid var(--line); }
+footer .footer-container { max-width: 1120px; margin: 0 auto !important; padding: 56px 48px 64px !important; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 32px; }
+footer .footer-column { flex: 1; min-width: 200px; margin: 0 !important; padding: 0 !important; }
+footer .footer-links { text-align: center; }
+footer .footer-legal { text-align: right; }
+footer .footer-column h4 { color: var(--ink); font-weight: 600; font-size: 13px; letter-spacing: .06em; text-transform: uppercase; margin-bottom: 14px; }
+footer .footer-column p, footer .footer-column a { margin: 10px 0; color: var(--grey); text-decoration: none; line-height: 1.7; display: block; font-size: 15px; }
+footer .footer-column a:hover { color: var(--orange); }
+
+/* ── Selection ─── */
+::selection { background-color: var(--orange); color: #fff; }
+
+/* ── Responsive Nav ─── */
+@media (max-width: 768px) {
+  #nav-spacer { height: 80px; }
+  #site-header { padding: 22px 22px; }
+  .main-nav { display: none; }
+  .burger { display: flex; }
+  .nav-cta { padding: 7px 16px; font-size: 15px; }
+  footer .footer-container { flex-direction: column; padding: 44px 22px 52px !important; }
+  footer .footer-column { min-width: auto; }
+  footer .footer-links, footer .footer-legal { text-align: left; }
+}
+
+/* ═══════════════════════════════════════════════
+   CONTENT — clean, spacious, editorial
+═══════════════════════════════════════════════ */
+
+.wrap {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 0 48px;
+}
+
+.eyebrow {
+  display: flex; align-items: center; gap: 9px;
+  font-size: 12.5px; font-weight: 600; letter-spacing: .12em;
+  text-transform: uppercase; color: var(--grey);
+  margin-bottom: 28px;
+}
+.eyebrow .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--orange); flex-shrink: 0; }
+
+h1 {
+  font-size: clamp(46px, 8.5vw, 104px);
+  font-weight: 700;
+  line-height: .98;
+  letter-spacing: -.03em;
+  color: var(--ink);
+  max-width: 16ch;
+}
+h1 .accent { color: var(--orange); }
+
+p.lead {
+  font-size: clamp(17px, 1.4vw, 19px);
+  line-height: 1.75;
+  color: var(--body);
+  max-width: 540px;
+  margin-top: 28px;
+}
+
+a.mail-link {
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--ink);
+  text-decoration: none;
+  border-bottom: 1.5px solid var(--ink);
+  padding-bottom: 2px;
+  transition: color .2s, border-color .2s;
+  display: inline-block;
+  margin-top: 32px;
+}
+a.mail-link:hover { color: var(--orange); border-color: var(--orange); }
+
+/* Sections */
+.sec { padding: 150px 0; border-top: 1px solid var(--line); }
+.sec:first-child { border-top: none; padding-top: 210px; padding-bottom: 150px; }
+
+/* Leistungen — Liste */
+.list { border-top: 1px solid var(--line); }
+.list-row {
+  display: flex; align-items: baseline; gap: 32px;
+  padding: 38px 0; border-bottom: 1px solid var(--line);
+  text-decoration: none; color: inherit;
+  transition: padding-left .35s cubic-bezier(.16,1,.3,1);
+}
+.list-row:hover { padding-left: 14px; }
+.list-index { font-size: 14px; color: var(--grey); width: 24px; flex-shrink: 0; }
+.list-title {
+  font-size: clamp(22px, 2.6vw, 30px); font-weight: 600; letter-spacing: -.015em;
+  color: var(--ink); flex: 0 0 auto; min-width: 240px;
+  transition: color .2s ease;
+}
+.list-row:hover .list-title { color: var(--orange); }
+.list-desc { font-size: 16px; color: var(--body); flex: 1; }
+.list-arrow {
+  font-size: 20px; color: var(--grey); flex-shrink: 0;
+  transition: transform .35s cubic-bezier(.16,1,.3,1), color .2s ease;
+}
+.list-row:hover .list-arrow { transform: translateX(6px); color: var(--orange); }
+
+/* Arbeiten — Grid */
+.work-grid {
+  display: grid; grid-template-columns: repeat(3, 1fr);
+  gap: 40px 32px; margin-top: 64px;
+}
+.work-card { display: block; text-decoration: none; color: inherit; }
+.work-media {
+  position: relative; aspect-ratio: 4 / 5; overflow: hidden;
+  background: linear-gradient(150deg, #efefec 0%, #e3e3df 100%);
+  transition: opacity .3s ease;
+}
+.work-card:nth-child(2) .work-media { background: linear-gradient(150deg, #eee9e6 0%, #e5dfd9 100%); }
+.work-card:nth-child(3) .work-media { background: linear-gradient(150deg, #eaeaec 0%, #dcdce0 100%); }
+.work-media .num {
+  position: absolute; left: 20px; bottom: 14px;
+  font-size: 60px; font-weight: 700; letter-spacing: -.02em; line-height: 1;
+  color: rgba(0,0,0,.08);
+}
+.work-card:hover .work-media { opacity: .82; }
+.work-meta { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-top: 18px; }
+.work-title { font-size: 16px; font-weight: 600; color: var(--ink); transition: color .2s ease; }
+.work-card:hover .work-title { color: var(--orange); }
+.work-cat { font-size: 14px; color: var(--grey); white-space: nowrap; }
+
+@media (max-width: 768px) {
+  .wrap { padding: 0 22px; }
+  .sec { padding: 88px 0; }
+  .sec:first-child { padding-top: 140px; padding-bottom: 88px; }
+  p.lead { max-width: 100%; }
+  .list-row { flex-wrap: wrap; gap: 6px 20px; padding: 30px 0; }
+  .list-title { min-width: 100%; }
+  .list-desc { flex: 0 0 100%; }
+  .work-grid { grid-template-columns: 1fr; gap: 48px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; }
+}
+
+</style>
+</head>
+<body>
+
+<!-- Raster -->
+<div class="grid-sea"></div>
+
+<!-- NAV -->
+<div id="nav-wrap">
+  <header role="banner" id="site-header">
+    <div class="logo-container">
+      <a href="#">
+        <svg class="logo" viewBox="0 0 110.7 36.1" xmlns="http://www.w3.org/2000/svg" aria-label="stheil">
+          <defs>
+            <g id="lp">
+              <path fill="currentColor" d="M8.5,30.9c1.4,0,2.4-0.2,3.1-0.5c0.7-0.4,1-1,1-1.7s-0.4-1.4-1-1.9s-1.8-1-3.3-1.6c-1-0.4-1.8-0.8-2.7-1.1c-0.8-0.4-1.5-0.9-2.1-1.3c-0.6-0.5-1-1.1-1.3-1.9c-0.3-0.8-0.5-1.6-0.5-2.7c0-2.1,0.8-3.7,2.3-5s3.6-1.8,6.3-1.8c1.3,0,2.7,0.1,3.8,0.4c1.1,0.3,2.1,0.5,2.8,0.8l-1,4.3c-0.6-0.3-1.3-0.5-2.2-0.8c-0.9-0.2-1.9-0.3-3.1-0.3c-1,0-1.9,0.2-2.6,0.6c-0.7,0.4-1,1-1,1.7c0,0.4,0.1,0.8,0.2,1c0.1,0.2,0.4,0.6,0.7,0.9c0.3,0.3,0.8,0.5,1.2,0.8c0.5,0.3,1.1,0.5,1.9,0.8c1.2,0.5,2.3,1,3.1,1.3c0.9,0.5,1.6,1,2.2,1.5c0.6,0.6,1,1.2,1.2,1.9c0.3,0.8,0.4,1.6,0.4,2.6c0,2.2-0.9,3.8-2.4,5c-1.5,1.1-3.9,1.7-6.9,1.7c-2,0-3.6-0.2-4.9-0.5s-2.1-0.8-2.6-1l1-4.4c0.8,0.3,1.7,0.7,2.9,1C6.1,30.8,7.2,30.9,8.5,30.9z"/>
+              <path fill="currentColor" d="M23,5.9L28.2,5v6.9h8.1v4.4h-8.1v9.3c0,1.8,0.3,3.1,0.9,3.9c0.6,0.8,1.5,1.1,3,1.1c1,0,1.8-0.1,2.6-0.3c0.8-0.2,1.3-0.4,1.7-0.6l0.9,4.2c-0.6,0.3-1.4,0.6-2.4,0.8s-2.1,0.5-3.4,0.5c-1.6,0-3-0.2-4.1-0.7c-1-0.5-1.9-1-2.6-1.9s-1-1.8-1.3-3.1c-0.3-1-0.4-2.4-0.4-3.9V5.9L23,5.9z"/>
+              <path fill="currentColor" d="M41.6,34.7v-33l5.2-0.9v11.4c0.6-0.2,1.2-0.4,2-0.6c0.8-0.1,1.5-0.2,2.3-0.2c1.8,0,3.3,0.3,4.6,0.8c1.2,0.5,2.2,1.2,2.9,2.1c0.8,1,1.2,2,1.5,3.3c0.3,1.3,0.5,2.7,0.5,4.3v12.9h-5.2V22.7c0-1.2-0.1-2.3-0.2-3.1c-0.2-0.9-0.4-1.5-0.8-2.1c-0.4-0.6-0.9-1-1.4-1.1c-0.6-0.2-1.3-0.4-2.3-0.4c-0.7,0-1.4,0.1-2.1,0.2c-0.8,0.1-1.2,0.3-1.6,0.4v18.1C46.8,34.7,41.6,34.7,41.6,34.7z"/>
+              <path fill="currentColor" d="M64,23.4c0-2,0.3-3.8,0.9-5.2c0.6-1.5,1.4-2.8,2.4-3.8c1-1,2.1-1.7,3.4-2.3c1.2-0.5,2.6-0.8,3.9-0.8c3.1,0,5.6,1,7.3,3c1.7,1.9,2.7,4.9,2.7,8.7c0,0.3,0,0.6,0,1s0,0.7-0.1,1H69.4c0.2,1.8,0.8,3.2,1.9,4.3c1.1,1,2.8,1.5,5,1.5c1.2,0,2.5-0.1,3.5-0.4c1-0.2,1.9-0.5,2.5-0.8l0.7,4.3c-0.3,0.2-0.7,0.3-1.2,0.5c-0.5,0.2-1,0.3-1.7,0.5c-0.7,0.2-1.3,0.2-2.1,0.3s-1.5,0.1-2.3,0.1c-2,0-3.7-0.3-5.2-0.9c-1.5-0.6-2.7-1.4-3.6-2.5c-1-1-1.7-2.3-2.1-3.7C64.3,26.7,64,25.1,64,23.4z M79.4,21c0-0.8-0.1-1.4-0.3-2.1c-0.2-0.7-0.5-1.2-0.9-1.7c-0.4-0.5-0.9-0.9-1.4-1.1c-0.6-0.3-1.2-0.4-2-0.4c-0.8,0-1.5,0.2-2.1,0.5c-0.6,0.3-1.1,0.7-1.5,1.2c-0.4,0.6-0.8,1-1,1.7s-0.4,1.3-0.5,2L79.4,21L79.4,21z"/>
+              <rect fill="currentColor" x="89.3" y="11.9" width="5.2" height="22.8"/>
+              <polygon fill="currentColor" points="94.5,8 89.3,8 89.3,0.8 94.5,0.8"/>
+              <path fill="currentColor" d="M108.3,35.2c-1.6,0-2.9-0.2-3.9-0.6c-1-0.3-1.8-0.8-2.5-1.3c-0.6-0.6-1-1.3-1.2-2.2c-0.2-0.9-0.4-1.9-0.4-3.1V0.8h5.2v26.1c0,0.7,0.1,1.1,0.2,1.6s0.3,0.9,0.6,1.1c0.3,0.3,0.7,0.6,1,0.7c0.4,0.1,1,0.3,1.7,0.4L108.3,35.2z"/>
+            </g>
+          </defs>
+          <g class="gl-c"><use href="#lp"/></g>
+          <g class="gl-r"><use href="#lp"/></g>
+          <g class="gl-m"><use href="#lp"/></g>
+        </svg>
+      </a>
+    </div>
+    <nav class="main-nav" role="navigation">
+      <a href="#">Fotografie</a>
+      <a href="#">Studio</a>
+      <a href="#">AI Workshops</a>
+      <a href="#">Insights</a>
+    </nav>
+    <div class="header-right">
+      <a href="#" id="contactTrigger" class="nav-cta">Kontakt</a>
+      <button class="burger" id="burger" aria-label="Menü öffnen" aria-expanded="false">
+        <span></span><span></span>
+      </button>
+    </div>
+  </header>
+</div>
+<div id="nav-spacer"></div>
+
+<!-- Mobile Nav -->
+<div class="mob-overlay" id="mobile-nav" aria-hidden="true">
+  <div class="mob-inner">
+    <div class="mob-top">
+      <button class="mob-close" id="mob-close" aria-label="Menü schließen">
+        <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+          <line x1="4" y1="4" x2="24" y2="24" stroke="currentColor" stroke-width="2" stroke-linecap="square"/>
+          <line x1="24" y1="4" x2="4" y2="24" stroke="currentColor" stroke-width="2" stroke-linecap="square"/>
+        </svg>
+      </button>
+    </div>
+    <nav class="mob-nav">
+      <a href="#" class="mob-link"><span class="mob-num">01</span><span class="mob-label">Fotografie</span><span class="mob-arrow">→</span></a>
+      <a href="#" class="mob-link"><span class="mob-num">02</span><span class="mob-label">Studio</span><span class="mob-arrow">→</span></a>
+      <a href="#" class="mob-link"><span class="mob-num">03</span><span class="mob-label">AI Workshops</span><span class="mob-arrow">→</span></a>
+      <a href="#" class="mob-link"><span class="mob-num">04</span><span class="mob-label">Insights</span><span class="mob-arrow">→</span></a>
+    </nav>
+    <div class="mob-footer">
+      <p class="mob-tagline">Senior Art Director Digital · KI-Coach · Madeira</p>
+    </div>
+  </div>
+</div>
+
+<!-- Contact Overlay -->
+<aside class="contact-overlay" id="contactOverlay">
+  <button class="close-overlay" id="closeOverlay">
+    <svg width="60" height="60" viewBox="0 0 40 40">
+      <line x1="10" y1="10" x2="30" y2="30" stroke="#16171a" stroke-width="2"/>
+      <line x1="30" y1="10" x2="10" y2="30" stroke="#16171a" stroke-width="2"/>
+    </svg>
+  </button>
+  <div class="contact-options">
+    <a href="mailto:mail@stheil.de" class="custom-button">Schreib mir eine Mail</a>
+    <a href="tel:+491782340930" class="custom-button">Lass uns telefonieren</a>
+  </div>
+</aside>
+
+<!-- ═══════════════════════════════
+     CONTENT
+═══════════════════════════════ -->
+
+<main>
+<div class="wrap">
+
+  <!-- Hero -->
+  <section class="sec">
+    <p class="eyebrow"><span class="dot"></span>Senior Art Director Digital · Madeira</p>
+    <h1>20 Jahre<br>Kreativ<span class="accent">.</span></h1>
+    <p class="lead">Ich baue Marken, Kampagnen und digitale Produkte — und setze KI seit drei Jahren produktiv ein, nicht als Experiment. Kunden kommen zu mir, wenn sie jemanden brauchen, der denkt und liefert. Kein Briefing-Ping-Pong, kein Agentur-Overhead.</p>
+  </section>
+
+  <!-- Leistungen -->
+  <section class="sec">
+    <p class="eyebrow">Leistungen</p>
+    <div class="list">
+      <a href="#" class="list-row">
+        <span class="list-index">01</span>
+        <span class="list-title">Brand &amp; Design</span>
+        <span class="list-desc">Markenaufbau, Corporate Design, Kampagnen.</span>
+        <span class="list-arrow">→</span>
+      </a>
+      <a href="#" class="list-row">
+        <span class="list-index">02</span>
+        <span class="list-title">KI-Coaching</span>
+        <span class="list-desc">Workshops für KMUs, die KI konkret einsetzen wollen.</span>
+        <span class="list-arrow">→</span>
+      </a>
+      <a href="#" class="list-row">
+        <span class="list-index">03</span>
+        <span class="list-title">Fotografie</span>
+        <span class="list-desc">Portraits &amp; Reportage auf Madeira. Natural light.</span>
+        <span class="list-arrow">→</span>
+      </a>
+    </div>
+  </section>
+
+  <!-- Arbeiten -->
+  <section class="sec">
+    <p class="eyebrow">Ausgewählte Arbeiten</p>
+    <div class="work-grid">
+      <a href="#" class="work-card">
+        <div class="work-media"><span class="num">01</span></div>
+        <div class="work-meta"><span class="work-title">Projektname</span><span class="work-cat">Branding — 2025</span></div>
+      </a>
+      <a href="#" class="work-card">
+        <div class="work-media"><span class="num">02</span></div>
+        <div class="work-meta"><span class="work-title">Projektname</span><span class="work-cat">Kampagne — 2025</span></div>
+      </a>
+      <a href="#" class="work-card">
+        <div class="work-media"><span class="num">03</span></div>
+        <div class="work-meta"><span class="work-title">Projektname</span><span class="work-cat">Fotografie — 2024</span></div>
+      </a>
+    </div>
+  </section>
+
+  <!-- Kontakt -->
+  <section class="sec">
+    <p class="eyebrow">Kontakt</p>
+    <p class="lead" style="margin-top:0">Schreib einfach, was du machst und wo du hängst.</p>
+    <a href="#" id="contactTrigger2" class="mail-link">mail@stheil.de →</a>
+  </section>
+
+</div>
+</main>
+
+<!-- FOOTER -->
+<footer role="contentinfo">
+  <div class="footer-container">
+    <div class="footer-column">
+      <h4>Remote Office</h4>
+      <p>Beco da Fruta 22, 1° Andar</p>
+      <p>Funchal, Madeira, Portugal</p>
+      <p>mail@stheil.de</p>
+    </div>
+    <div class="footer-column footer-links">
+      <h4>Bitte folgen</h4>
+      <a href="https://www.instagram.com/_stheil/" target="_blank">Instagram</a>
+      <a href="https://www.linkedin.com/in/stephan-heil-73a675215/" target="_blank">LinkedIn</a>
+    </div>
+    <div class="footer-column footer-legal">
+      <h4>Rechtliches</h4>
+      <a href="#">Impressum</a>
+      <a href="#">Datenschutz</a>
+      <p>&copy; 2026 stheil kommunikationsdesign</p>
+    </div>
+  </div>
+</footer>
+
+<style>
+/* Cursor */
+* { cursor: none !important; }
+#cursor {
+  position: fixed; top: 0; left: 0; z-index: 99999;
+  width: 8px; height: 8px;
+  background: var(--orange);
+  border-radius: 50%;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+  transition: transform .15s ease, width .2s ease, height .2s ease;
+}
+body:has(a:hover) #cursor,
+body:has(button:hover) #cursor { width: 24px; height: 24px; }
+
+/* Scroll Reveal */
+.sec {
+  opacity: 0;
+  transform: translateY(14px);
+  transition: opacity .45s ease, transform .45s ease;
+}
+.sec.visible { opacity: 1; transform: none; }
+.sec:first-child { opacity: 1; transform: none; }
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+
+  // Cursor
+  const cur = document.createElement('div');
+  cur.id = 'cursor';
+  document.body.appendChild(cur);
+  document.addEventListener('mousemove', e => {
+    cur.style.left = e.clientX + 'px';
+    cur.style.top  = e.clientY + 'px';
+  });
+
+  // Scroll Reveal
+  const secs = document.querySelectorAll('.sec');
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); obs.unobserve(e.target); } });
+  }, { threshold: 0.1 });
+  secs.forEach(s => obs.observe(s));
+
+  // Kontakt Overlay
+  const triggers = [document.getElementById('contactTrigger'), document.getElementById('contactTrigger2')];
+  const overlay  = document.getElementById('contactOverlay');
+  const closeBtn = document.getElementById('closeOverlay');
+  triggers.forEach(t => { if (t) t.addEventListener('click', function(e){ e.preventDefault(); overlay.classList.add('active'); document.body.style.overflow='hidden'; }); });
+  if (closeBtn) closeBtn.addEventListener('click', function(){ overlay.classList.remove('active'); document.body.style.overflow=''; });
+  document.addEventListener('keydown', function(e){ if (e.key==='Escape' && overlay.classList.contains('active')){ overlay.classList.remove('active'); document.body.style.overflow=''; } });
+
+  // Mobile Nav
+  const burger  = document.getElementById('burger');
+  const mobNav  = document.getElementById('mobile-nav');
+  const mobClose = document.getElementById('mob-close');
+  function openMobile(){ mobNav.classList.add('is-open'); burger.classList.add('is-open'); burger.setAttribute('aria-expanded','true'); mobNav.setAttribute('aria-hidden','false'); document.body.style.overflow='hidden'; }
+  function closeMobile(){ mobNav.classList.remove('is-open'); burger.classList.remove('is-open'); burger.setAttribute('aria-expanded','false'); mobNav.setAttribute('aria-hidden','true'); document.body.style.overflow=''; }
+  if (burger && mobNav){ burger.addEventListener('click', () => mobNav.classList.contains('is-open') ? closeMobile() : openMobile()); }
+  if (mobClose) mobClose.addEventListener('click', closeMobile);
+  document.addEventListener('keydown', e => { if (e.key==='Escape' && mobNav.classList.contains('is-open')) closeMobile(); });
+
+  // Nav fade on scroll
+  const navWrap = document.getElementById('nav-wrap');
+  const spacer  = document.getElementById('nav-spacer');
+  if (spacer) spacer.style.height = navWrap.offsetHeight + 'px';
+  window.addEventListener('resize', () => { if (spacer) spacer.style.height = navWrap.offsetHeight + 'px'; }, {passive:true});
+  window.addEventListener('scroll', () => { navWrap.classList.toggle('nav-hidden', window.scrollY > 10); }, {passive:true});
+
+});
+</script>
+
+</body>
+</html>
